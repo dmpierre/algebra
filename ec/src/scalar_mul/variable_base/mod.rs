@@ -353,7 +353,7 @@ fn preamble<A, B>(bases: &mut &[A], scalars: &mut &[B]) -> Option<usize> {
     }
     #[cfg(feature = "parallel")]
     let chunk_size = {
-        let chunk_size = size / 2;
+        let chunk_size = size / 1;
         if chunk_size == 0 {
             size
         } else {
@@ -503,7 +503,7 @@ fn msm_bigint_wnaf_parallel<V: VariableBaseMSM>(
 }
 
 #[cfg(feature = "parallel")]
-const THREADS_PER_CHUNK: usize = 2;
+const THREADS_PER_CHUNK: usize = 1;
 
 /// Computes an MSM using the windowed non-adjacent form (WNAF) algorithm.
 /// To improve parallelism, when number of threads is at least 2, this
@@ -520,7 +520,7 @@ fn msm_bigint_wnaf<V: VariableBaseMSM>(
 
     #[cfg(feature = "parallel")]
     let chunk_size = {
-        let cur_num_threads = 2;
+        let cur_num_threads = 1;
         let num_chunks = if cur_num_threads < THREADS_PER_CHUNK {
             1
         } else {
@@ -544,7 +544,7 @@ fn msm_bigint_wnaf<V: VariableBaseMSM>(
         .map(|(bases, scalars)| {
             #[cfg(feature = "parallel")]
             let result = rayon::ThreadPoolBuilder::new()
-                .num_threads(THREADS_PER_CHUNK.min(2))
+                .num_threads(THREADS_PER_CHUNK.min(1))
                 .build()
                 .unwrap()
                 .install(|| msm_bigint_wnaf_parallel::<V>(bases, scalars));
