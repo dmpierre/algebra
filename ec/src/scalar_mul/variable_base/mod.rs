@@ -353,7 +353,7 @@ fn preamble<A, B>(bases: &mut &[A], scalars: &mut &[B]) -> Option<usize> {
     }
     #[cfg(feature = "parallel")]
     let chunk_size = {
-        let chunk_size = size / rayon::current_num_threads();
+        let chunk_size = size / 2;
         if chunk_size == 0 {
             size
         } else {
@@ -520,7 +520,7 @@ fn msm_bigint_wnaf<V: VariableBaseMSM>(
 
     #[cfg(feature = "parallel")]
     let chunk_size = {
-        let cur_num_threads = rayon::current_num_threads();
+        let cur_num_threads = 2;
         let num_chunks = if cur_num_threads < THREADS_PER_CHUNK {
             1
         } else {
@@ -544,7 +544,7 @@ fn msm_bigint_wnaf<V: VariableBaseMSM>(
         .map(|(bases, scalars)| {
             #[cfg(feature = "parallel")]
             let result = rayon::ThreadPoolBuilder::new()
-                .num_threads(THREADS_PER_CHUNK.min(rayon::current_num_threads()))
+                .num_threads(THREADS_PER_CHUNK.min(2))
                 .build()
                 .unwrap()
                 .install(|| msm_bigint_wnaf_parallel::<V>(bases, scalars));
